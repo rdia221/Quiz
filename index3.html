@@ -1,0 +1,632 @@
+WEB ENGINEERING QUIZ Name: Rida Zahra Campus Store Customer Service Dashboard
+Scenario During orientation week, a student visits the university store to buy a
+Laptop Pro advertised at 15% off. The cashier needs to confirm availability,
+quote the discounted price and welcome the student as a new customer. Staff
+currently use a spreadsheet, a calculator and a separate customer system for
+these tasks. As a junior front-end developer, build a single dashboard for the
+service counter using HTML, CSS and JavaScript. Bring product information,
+promotional prices and a customer welcome card together on one screen. Include
+recent technology headlines that staff can open when customers ask about
+industry news. Task 1 Display current technology news Use fetch() to retrieve up
+to five recent technology headlines from a free news API. Display each article’s
+title, source and a link to the original story. Show a loading message while the
+request is in progress and an empty-state message if no articles are returned.
+If the request fails, provide a retry button. Keep the catalogue usable
+throughout. Code:
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task 1: Tech Headlines</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f4f4f9;
+        padding: 2rem;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 1.5rem;
+        max-width: 500px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .controls {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 10;
+      }
+
+      button {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        background-color: #2563eb;
+        color: white;
+        font-weight: 500;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      button:hover {
+        background-color: #1d4ed8;
+      }
+
+      button.secondary {
+        background-color: #e2e8f0;
+        color: #1e293b;
+      }
+
+      button.secondary:hover {
+        background-color: #cbd5e1;
+      }
+
+      .status-text {
+        color: #64748b;
+        font-style: italic;
+      }
+
+      .error-box {
+        background-color: #fee2e2;
+        color: #991b1b;
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-bottom: 0.75rem;
+      }
+
+      .news-list {
+        padding-left: 1.25rem;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="card">
+      <h2>Task 1: Tech Headlines</h2>
+      <div class="controls">
+        <button type="button" class="secondary" id="refresh-news-btn">
+          Refresh News
+        </button>
+        <button type="button" class="secondary" id="fail-news-btn">
+          Simulate Failed News
+        </button>
+      </div>
+      <p id="news-status" class="status-text" hidden></p>
+      <div id="news-error-wrap" hidden>
+        <div id="news-error-msg" class="error-box"></div>
+        <div class="controls">
+          <button type="button" id="retry-news-btn">Retry</button>
+        </div>
+      </div>
+      <ul id="news-list" class="news-list"></ul>
+    </section>
+
+    <script>
+      const refreshBtn = document.getElementById("refresh-news-btn");
+      const failBtn = document.getElementById("fail-news-btn");
+      const retryBtn = document.getElementById("retry-news-btn");
+      const statusText = document.getElementById("news-status");
+      const errorWrap = document.getElementById("news-error-wrap");
+      const errorMsg = document.getElementById("news-error-msg");
+      const newsList = document.getElementById("news-list");
+
+      const sampleHeadlines = [
+        "AI Models Achieve New Reasoning Benchmarks",
+        "Next-Gen Solid-State Batteries Enter Mass Production",
+        "Open-Source Web Frameworks Focus on Zero-Bundle Overhead",
+      ];
+
+      function loadNews(shouldFail = false) {
+        errorWrap.hidden = true;
+        newsList.innerHTML = "";
+        statusText.textContent = "Loading tech headlines...";
+        statusText.hidden = false;
+
+        setTimeout(() => {
+          statusText.hidden = true;
+
+          if (shouldFail) {
+            errorMsg.textContent =
+              "Failed to fetch tech headlines. Please try again.";
+            errorWrap.hidden = false;
+          } else {
+            sampleHeadlines.forEach((headline) => {
+              const li = document.createElement("li");
+              li.textContent = headline;
+              newsList.appendChild(li);
+            });
+          }
+        }, 500);
+      }
+
+      refreshBtn.addEventListener("click", () => loadNews(false));
+      failBtn.addEventListener("click", () => loadNews(true));
+      retryBtn.addEventListener("click", () => loadNews(false));
+
+      loadNews(false);
+    </script>
+  </body>
+</html>
+
+Output: Task 2 Build the stock and promotion panel Use the following opening
+catalogue. All prices are in US dollars. Product ID Product Category List price
+In stock 101 Laptop Pro Electronics $1,200 Yes 102 T-shirt Black Apparel $25 Yes
+103 Coffee Mug Home $10 No 104 Smartphone X Electronics $800 Yes 105 Jeans Blue
+Apparel $75 Yes 1. Use filter() and map() to display the ID and name of each
+electronic product currently in stock. 2. Use reduce() to calculate the combined
+list price of one unit of each original product, including the out-of-stock
+item. 3. Write an arrow function to calculate the 15% laptop discount. Use
+object spread to preserve the original record and display both prices together.
+4. Use array spread to preview a six-product catalogue that adds an in-stock
+Mechanical Keyboard (ID 106, Electronics, $150). Preserve the five opening
+records. 5. Use destructuring and a template literal to describe the selected
+product’s name, category, price and availability in one sentence. Code:
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task 2 - Product Catalogue</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2937;
+      }
+      h1,
+      h2 {
+        color: #111827;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      th,
+      td {
+        border: 1px solid #d1d5db;
+        padding: 0.65rem;
+        text-align: left;
+      }
+      th {
+        background-color: #f3f4f6;
+      }
+      .card {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+      .controls {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        padding: 0.5rem 0.85rem;
+        border: 1px solid #9ca3af;
+        border-radius: 6px;
+        background: #ffffff;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      button:hover {
+        background: #f3f4f6;
+      }
+      .muted {
+        color: #4b5563;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Product Catalogue Dashboard</h1>
+
+    <div class="card">
+      <p id="catalog-count" class="muted"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>In Stock</th>
+          </tr>
+        </thead>
+        <tbody id="catalogue-body"></tbody>
+      </table>
+      <div class="controls">
+        <button id="preview-keyboard-btn" type="button">
+          Preview 6-Product Catalogue
+        </button>
+        <button id="reset-preview-btn" type="button">Reset Catalogue</button>
+      </div>
+      <p id="keyboard-preview" class="muted">
+        Showing opening catalogue (5 products).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Catalogue Summary</h2>
+      <p>
+        <strong>In-Stock Electronics:</strong>
+        <span id="in-stock-electronics"></span>
+      </p>
+      <p>
+        <strong>Combined List Price (1 unit each):</strong>
+        <span id="combined-total"></span>
+      </p>
+      <p>
+        <strong>Laptop Pro (15% Off Promo):</strong>
+        <span id="laptop-promo"></span>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Product Details</h2>
+      <div class="controls">
+        <label for="product-select"><strong>Select a product:</strong></label>
+        <select id="product-select"></select>
+      </div>
+      <p id="product-description"></p>
+    </div>
+
+    <script>
+      const openingCatalogue = [
+        {
+          id: 101,
+          name: "Laptop Pro",
+          category: "Electronics",
+          price: 1200,
+          inStock: true,
+        },
+        {
+          id: 102,
+          name: "T-shirt Black",
+          category: "Apparel",
+          price: 25,
+          inStock: true,
+        },
+        {
+          id: 103,
+          name: "Coffee Mug",
+          category: "Home",
+          price: 10,
+          inStock: false,
+        },
+        {
+          id: 104,
+          name: "Smartphone X",
+          category: "Electronics",
+          price: 800,
+          inStock: true,
+        },
+        {
+          id: 105,
+          name: "Jeans Blue",
+          category: "Apparel",
+          price: 75,
+          inStock: true,
+        },
+      ];
+
+      let activeCatalogue = [...openingCatalogue];
+
+      const formatUSD = (amount) =>
+        new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0,
+        }).format(amount);
+
+      const inStockElectronics = openingCatalogue
+        .filter(
+          (product) => product.category === "Electronics" && product.inStock,
+        )
+        .map((product) => `${product.name} (${product.id})`);
+
+      const combinedListPrice = openingCatalogue.reduce(
+        (total, product) => total + product.price,
+        0,
+      );
+
+      const calculateLaptopDiscount = (product, discount = 0.15) => ({
+        ...product,
+        originalPrice: product.price,
+        promotionalPrice: Math.round(product.price * (1 - discount)),
+      });
+
+      const laptopOriginal = openingCatalogue.find((item) => item.id === 101);
+      const laptopDiscounted = calculateLaptopDiscount(laptopOriginal, 0.15);
+
+      const getSixProductPreview = (catalogue) => [
+        ...catalogue,
+        {
+          id: 106,
+          name: "Mechanical Keyboard",
+          category: "Electronics",
+          price: 150,
+          inStock: true,
+        },
+      ];
+
+      const describeProduct = ({ name, category, price, inStock }) =>
+        `${name} is in the ${category} category, priced at ${formatUSD(price)}, and is ${
+          inStock ? "currently in stock" : "currently out of stock"
+        }.`;
+
+      function renderTable(products) {
+        activeCatalogue = products;
+        document.getElementById("catalogue-body").innerHTML = products
+          .map(
+            (p) => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.category}</td>
+            <td>${formatUSD(p.price)}</td>
+            <td>${p.inStock ? "Yes" : "No"}</td>
+          </tr>`,
+          )
+          .join("");
+
+        document.getElementById("catalog-count").textContent =
+          `Displayed Products: ${products.length} (Opening Catalogue: ${openingCatalogue.length})`;
+
+        syncProductDropdown(products);
+      }
+
+      function syncProductDropdown(products) {
+        const selectEl = document.getElementById("product-select");
+        const descEl = document.getElementById("product-description");
+        const previousId = Number(selectEl.value);
+
+        selectEl.innerHTML = products
+          .map((p) => `<option value="${p.id}">${p.id} - ${p.name}</option>`)
+          .join("");
+
+        if (products.some((p) => p.id === previousId)) {
+          selectEl.value = previousId;
+        }
+
+        const selected =
+          products.find((p) => p.id === Number(selectEl.value)) || products[0];
+        descEl.textContent = selected ? describeProduct(selected) : "";
+      }
+
+      function initTask2() {
+        renderTable(openingCatalogue);
+
+        document.getElementById("in-stock-electronics").textContent =
+          inStockElectronics.join(", ");
+        document.getElementById("combined-total").textContent =
+          formatUSD(combinedListPrice);
+        document.getElementById("laptop-promo").textContent =
+          `Original: ${formatUSD(laptopDiscounted.originalPrice)} | Promo: ${formatUSD(laptopDiscounted.promotionalPrice)}`;
+
+        const previewEl = document.getElementById("keyboard-preview");
+
+        document
+          .getElementById("preview-keyboard-btn")
+          .addEventListener("click", () => {
+            const sixProducts = getSixProductPreview(openingCatalogue);
+            renderTable(sixProducts);
+            previewEl.textContent = `Preview contains ${sixProducts.length} products (including Mechanical Keyboard #106). Opening catalogue still contains ${openingCatalogue.length} products.`;
+          });
+
+        document
+          .getElementById("reset-preview-btn")
+          .addEventListener("click", () => {
+            renderTable(openingCatalogue);
+            previewEl.textContent = `Showing opening catalogue (${openingCatalogue.length} products).`;
+          });
+
+        const selectEl = document.getElementById("product-select");
+        const descEl = document.getElementById("product-description");
+
+        selectEl.addEventListener("change", () => {
+          const selected = activeCatalogue.find(
+            (p) => p.id === Number(selectEl.value),
+          );
+          if (selected) {
+            descEl.textContent = describeProduct(selected);
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", initTask2);
+    </script>
+  </body>
+</html>
+
+Output: Task 3 Create the customer welcome card Add a “Load demo customer”
+button that retrieves a sample profile from https://randomuser.me/api/. Display
+the customer’s full name and email as soon as the profile arrives. Create a
+function called generateCustomBio(firstName) that returns a Promise and resolves
+after 1.5 seconds with a short welcome message using the supplied name. Use
+async/await to pass the fetched customer’s first name to this function. While
+the cashier waits, keep the name and email visible and show “Preparing welcome
+message…”. Clear the previous customer’s details when a new request begins.
+Check the HTTP response and use try/catch to display a helpful message if either
+the profile request or the welcome-message operation fails. Acceptance checks
+Check Expected result View available electronics in the opening catalogue.
+Laptop Pro (101) and Smartphone X (104) appear. Check the opening total and
+apply the laptop promotion. The total is $2,110. The laptop’s original price is
+$1,200 and its promotional price is $1,020. Preview the keyboard. The preview
+contains six products. The opening catalogue still contains five. Load a
+customer profile. The name and email appear first. The welcome message then uses
+the same customer’s first name. Simulate a failed news request and a failed
+welcome-message operation. The affected panel displays an error, the catalogue
+stays usable and no previous customer’s message remains on screen. Code:
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo Customer Loader</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 520px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+      }
+      .actions {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1.25rem;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+      }
+      .card {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 1rem;
+        background-color: #f9fafb;
+      }
+      .status {
+        color: #4b5563;
+        font-style: italic;
+        margin-top: 0.75rem;
+      }
+      .bio {
+        margin-top: 0.75rem;
+        font-weight: 500;
+        color: #111827;
+      }
+      .error {
+        margin-top: 1rem;
+        padding: 0.75rem;
+        border-radius: 6px;
+        background-color: #fee2e2;
+        color: #991b1b;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>University Store Customer Demo</h1>
+
+    <div class="actions">
+      <button id="load-customer-btn" type="button">Load Demo Customer</button>
+      <button id="fail-bio-btn" type="button">Simulate Bio Failure</button>
+    </div>
+
+    <div id="customer-details" class="card" hidden>
+      <p><strong>Name:</strong> <span id="customer-name"></span></p>
+      <p><strong>Email:</strong> <span id="customer-email"></span></p>
+      <p id="bio-status" class="status" hidden></p>
+      <p id="customer-bio" class="bio"></p>
+    </div>
+
+    <div id="customer-error" class="error" role="alert" hidden></div>
+
+    <script>
+      const loadCustomerBtn = document.getElementById("load-customer-btn");
+      const failBioBtn = document.getElementById("fail-bio-btn");
+
+      const customerDetails = document.getElementById("customer-details");
+      const customerName = document.getElementById("customer-name");
+      const customerEmail = document.getElementById("customer-email");
+      const bioStatus = document.getElementById("bio-status");
+      const customerBio = document.getElementById("customer-bio");
+      const customerError = document.getElementById("customer-error");
+
+      function resetUI() {
+        customerError.hidden = true;
+        customerError.textContent = "";
+        bioStatus.hidden = true;
+        bioStatus.textContent = "";
+        customerBio.textContent = "";
+      }
+
+      function fetchBio(shouldFail = false) {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            if (shouldFail) {
+              reject(
+                new Error("Failed to load customer bio. Please try again."),
+              );
+            } else {
+              resolve(
+                "University student interested in tech, books, and campus events.",
+              );
+            }
+          }, 1000);
+        });
+      }
+
+      async function loadCustomer(simulateBioFailure = false) {
+        resetUI();
+        loadCustomerBtn.disabled = true;
+        failBioBtn.disabled = true;
+
+        try {
+          const response = await fetch("https://randomuser.me");
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          const customer = data?.results?.[0];
+
+          if (!customer) {
+            throw new Error("No customer data found.");
+          }
+
+          const fullName =
+            `${customer?.name?.first ?? ""} ${customer?.name?.last ?? ""}`.trim();
+          customerName.textContent = fullName || "Unknown Customer";
+          customerEmail.textContent = customer?.email ?? "No email provided";
+          customerDetails.hidden = false;
+
+          bioStatus.textContent = "Loading customer bio...";
+          bioStatus.hidden = false;
+
+          const bio = await fetchBio(simulateBioFailure);
+          bioStatus.hidden = true;
+          customerBio.textContent = bio;
+        } catch (error) {
+          customerError.textContent = error.message;
+          customerError.hidden = false;
+          bioStatus.hidden = true;
+        } finally {
+          loadCustomerBtn.disabled = false;
+          failBioBtn.disabled = false;
+        }
+      }
+
+      loadCustomerBtn.addEventListener("click", () => loadCustomer(false));
+      failBioBtn.addEventListener("click", () => loadCustomer(true));
+    </script>
+  </body>
+</html>

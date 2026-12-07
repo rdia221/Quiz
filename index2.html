@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task 2 - Product Catalogue</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+        line-height: 1.5;
+        color: #1f2937;
+      }
+      h1,
+      h2 {
+        color: #111827;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+      }
+      th,
+      td {
+        border: 1px solid #d1d5db;
+        padding: 0.65rem;
+        text-align: left;
+      }
+      th {
+        background-color: #f3f4f6;
+      }
+      .card {
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+      .controls {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      button,
+      select {
+        padding: 0.5rem 0.85rem;
+        border: 1px solid #9ca3af;
+        border-radius: 6px;
+        background: #ffffff;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      button:hover {
+        background: #f3f4f6;
+      }
+      .muted {
+        color: #4b5563;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Product Catalogue Dashboard</h1>
+
+    <div class="card">
+      <p id="catalog-count" class="muted"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>In Stock</th>
+          </tr>
+        </thead>
+        <tbody id="catalogue-body"></tbody>
+      </table>
+      <div class="controls">
+        <button id="preview-keyboard-btn" type="button">
+          Preview 6-Product Catalogue
+        </button>
+        <button id="reset-preview-btn" type="button">Reset Catalogue</button>
+      </div>
+      <p id="keyboard-preview" class="muted">
+        Showing opening catalogue (5 products).
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Catalogue Summary</h2>
+      <p>
+        <strong>In-Stock Electronics:</strong>
+        <span id="in-stock-electronics"></span>
+      </p>
+      <p>
+        <strong>Combined List Price (1 unit each):</strong>
+        <span id="combined-total"></span>
+      </p>
+      <p>
+        <strong>Laptop Pro (15% Off Promo):</strong>
+        <span id="laptop-promo"></span>
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>Product Details</h2>
+      <div class="controls">
+        <label for="product-select"><strong>Select a product:</strong></label>
+        <select id="product-select"></select>
+      </div>
+      <p id="product-description"></p>
+    </div>
+
+    <script>
+      const openingCatalogue = [
+        {
+          id: 101,
+          name: "Laptop Pro",
+          category: "Electronics",
+          price: 1200,
+          inStock: true,
+        },
+        {
+          id: 102,
+          name: "T-shirt Black",
+          category: "Apparel",
+          price: 25,
+          inStock: true,
+        },
+        {
+          id: 103,
+          name: "Coffee Mug",
+          category: "Home",
+          price: 10,
+          inStock: false,
+        },
+        {
+          id: 104,
+          name: "Smartphone X",
+          category: "Electronics",
+          price: 800,
+          inStock: true,
+        },
+        {
+          id: 105,
+          name: "Jeans Blue",
+          category: "Apparel",
+          price: 75,
+          inStock: true,
+        },
+      ];
+
+      let activeCatalogue = [...openingCatalogue];
+
+      const formatUSD = (amount) =>
+        new Intl.NumberFormat("en-US", {
+          style: "currency",
+          currency: "USD",
+          maximumFractionDigits: 0,
+        }).format(amount);
+
+      const inStockElectronics = openingCatalogue
+        .filter(
+          (product) => product.category === "Electronics" && product.inStock,
+        )
+        .map((product) => `${product.name} (${product.id})`);
+
+      const combinedListPrice = openingCatalogue.reduce(
+        (total, product) => total + product.price,
+        0,
+      );
+
+      const calculateLaptopDiscount = (product, discount = 0.15) => ({
+        ...product,
+        originalPrice: product.price,
+        promotionalPrice: Math.round(product.price * (1 - discount)),
+      });
+
+      const laptopOriginal = openingCatalogue.find((item) => item.id === 101);
+      const laptopDiscounted = calculateLaptopDiscount(laptopOriginal, 0.15);
+
+      const getSixProductPreview = (catalogue) => [
+        ...catalogue,
+        {
+          id: 106,
+          name: "Mechanical Keyboard",
+          category: "Electronics",
+          price: 150,
+          inStock: true,
+        },
+      ];
+
+      const describeProduct = ({ name, category, price, inStock }) =>
+        `${name} is in the ${category} category, priced at ${formatUSD(price)}, and is ${
+          inStock ? "currently in stock" : "currently out of stock"
+        }.`;
+
+      function renderTable(products) {
+        activeCatalogue = products;
+        document.getElementById("catalogue-body").innerHTML = products
+          .map(
+            (p) => `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.category}</td>
+            <td>${formatUSD(p.price)}</td>
+            <td>${p.inStock ? "Yes" : "No"}</td>
+          </tr>`,
+          )
+          .join("");
+
+        document.getElementById("catalog-count").textContent =
+          `Displayed Products: ${products.length} (Opening Catalogue: ${openingCatalogue.length})`;
+
+        syncProductDropdown(products);
+      }
+
+      function syncProductDropdown(products) {
+        const selectEl = document.getElementById("product-select");
+        const descEl = document.getElementById("product-description");
+        const previousId = Number(selectEl.value);
+
+        selectEl.innerHTML = products
+          .map((p) => `<option value="${p.id}">${p.id} - ${p.name}</option>`)
+          .join("");
+
+        if (products.some((p) => p.id === previousId)) {
+          selectEl.value = previousId;
+        }
+
+        const selected =
+          products.find((p) => p.id === Number(selectEl.value)) || products[0];
+        descEl.textContent = selected ? describeProduct(selected) : "";
+      }
+
+      function initTask2() {
+        renderTable(openingCatalogue);
+
+        document.getElementById("in-stock-electronics").textContent =
+          inStockElectronics.join(", ");
+        document.getElementById("combined-total").textContent =
+          formatUSD(combinedListPrice);
+        document.getElementById("laptop-promo").textContent =
+          `Original: ${formatUSD(laptopDiscounted.originalPrice)} | Promo: ${formatUSD(laptopDiscounted.promotionalPrice)}`;
+
+        const previewEl = document.getElementById("keyboard-preview");
+
+        document
+          .getElementById("preview-keyboard-btn")
+          .addEventListener("click", () => {
+            const sixProducts = getSixProductPreview(openingCatalogue);
+            renderTable(sixProducts);
+            previewEl.textContent = `Preview contains ${sixProducts.length} products (including Mechanical Keyboard #106). Opening catalogue still contains ${openingCatalogue.length} products.`;
+          });
+
+        document
+          .getElementById("reset-preview-btn")
+          .addEventListener("click", () => {
+            renderTable(openingCatalogue);
+            previewEl.textContent = `Showing opening catalogue (${openingCatalogue.length} products).`;
+          });
+
+        const selectEl = document.getElementById("product-select");
+        const descEl = document.getElementById("product-description");
+
+        selectEl.addEventListener("change", () => {
+          const selected = activeCatalogue.find(
+            (p) => p.id === Number(selectEl.value),
+          );
+          if (selected) {
+            descEl.textContent = describeProduct(selected);
+          }
+        });
+      }
+
+      document.addEventListener("DOMContentLoaded", initTask2);
+    </script>
+  </body>
+</html>

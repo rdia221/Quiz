@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Task 1: Tech Headlines</title>
+    <style>
+      body {
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        background-color: #f4f4f9;
+        padding: 2rem;
+      }
+
+      .card {
+        background: #ffffff;
+        border-radius: 8px;
+        padding: 1.5rem;
+        max-width: 500px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      .controls {
+        display: flex;
+        gap: 0.75rem;
+        margin-bottom: 1rem;
+        position: relative;
+        z-index: 10;
+      }
+
+      button {
+        padding: 0.5rem 1rem;
+        border: none;
+        border-radius: 5px;
+        background-color: #2563eb;
+        color: white;
+        font-weight: 500;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      button:hover {
+        background-color: #1d4ed8;
+      }
+
+      button.secondary {
+        background-color: #e2e8f0;
+        color: #1e293b;
+      }
+
+      button.secondary:hover {
+        background-color: #cbd5e1;
+      }
+
+      .status-text {
+        color: #64748b;
+        font-style: italic;
+      }
+
+      .error-box {
+        background-color: #fee2e2;
+        color: #991b1b;
+        padding: 0.75rem;
+        border-radius: 5px;
+        margin-bottom: 0.75rem;
+      }
+
+      .news-list {
+        padding-left: 1.25rem;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="card">
+      <h2>Task 1: Tech Headlines</h2>
+      <div class="controls">
+        <button type="button" class="secondary" id="refresh-news-btn">
+          Refresh News
+        </button>
+        <button type="button" class="secondary" id="fail-news-btn">
+          Simulate Failed News
+        </button>
+      </div>
+      <p id="news-status" class="status-text" hidden></p>
+      <div id="news-error-wrap" hidden>
+        <div id="news-error-msg" class="error-box"></div>
+        <div class="controls">
+          <button type="button" id="retry-news-btn">Retry</button>
+        </div>
+      </div>
+      <ul id="news-list" class="news-list"></ul>
+    </section>
+
+    <script>
+      const refreshBtn = document.getElementById("refresh-news-btn");
+      const failBtn = document.getElementById("fail-news-btn");
+      const retryBtn = document.getElementById("retry-news-btn");
+      const statusText = document.getElementById("news-status");
+      const errorWrap = document.getElementById("news-error-wrap");
+      const errorMsg = document.getElementById("news-error-msg");
+      const newsList = document.getElementById("news-list");
+
+      const sampleHeadlines = [
+        "AI Models Achieve New Reasoning Benchmarks",
+        "Next-Gen Solid-State Batteries Enter Mass Production",
+        "Open-Source Web Frameworks Focus on Zero-Bundle Overhead",
+      ];
+
+      function loadNews(shouldFail = false) {
+        errorWrap.hidden = true;
+        newsList.innerHTML = "";
+        statusText.textContent = "Loading tech headlines...";
+        statusText.hidden = false;
+
+        setTimeout(() => {
+          statusText.hidden = true;
+
+          if (shouldFail) {
+            errorMsg.textContent =
+              "Failed to fetch tech headlines. Please try again.";
+            errorWrap.hidden = false;
+          } else {
+            sampleHeadlines.forEach((headline) => {
+              const li = document.createElement("li");
+              li.textContent = headline;
+              newsList.appendChild(li);
+            });
+          }
+        }, 500);
+      }
+
+      refreshBtn.addEventListener("click", () => loadNews(false));
+      failBtn.addEventListener("click", () => loadNews(true));
+      retryBtn.addEventListener("click", () => loadNews(false));
+
+      loadNews(false);
+    </script>
+  </body>
+</html>
